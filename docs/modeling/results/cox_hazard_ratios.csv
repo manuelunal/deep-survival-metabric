@@ -1,0 +1,43 @@
+covariate,coef,HR,HR_ic95_inf,HR_ic95_sup,p
+Age at Diagnosis,0.5993,1.8209,1.6124,2.0563,0.0
+Inferred Menopausal State,-0.4194,0.6574,0.4963,0.8708,0.0034
+ER Status,-0.3774,0.6856,0.4976,0.9448,0.021
+Integrative Cluster_5,0.3196,1.3766,0.2283,8.3009,0.7274
+Integrative Cluster_10,-0.2958,0.7439,0.1246,4.4433,0.7456
+Pam50 + Claudin-low subtype_Normal,0.284,1.3285,0.1965,8.9817,0.7708
+Lymph nodes examined positive,0.2818,1.3255,1.1188,1.5703,0.0011
+Pam50 + Claudin-low subtype_claudin-low,-0.2731,0.761,0.1125,5.1501,0.7795
+Cancer Type Detailed_Other,-0.2644,0.7677,0.0497,11.8628,0.8499
+HER2 Status,0.2241,1.2512,0.8798,1.7792,0.2123
+Pam50 + Claudin-low subtype_Basal,0.2049,1.2274,0.1812,8.3131,0.8337
+Pam50 + Claudin-low subtype_Her2,-0.2024,0.8168,0.1213,5.4999,0.8352
+Integrative Cluster_2,0.1973,1.2181,0.2028,7.3156,0.8292
+Integrative Cluster_6,0.197,1.2177,0.2035,7.2855,0.8292
+Hormone Therapy,-0.1936,0.824,0.6843,0.9922,0.0411
+Integrative Cluster_9,0.1817,1.1992,0.2024,7.1051,0.8414
+Pam50 + Claudin-low subtype_LumB,0.1725,1.1882,0.1778,7.9425,0.8588
+Radio Therapy,-0.1681,0.8453,0.7051,1.0134,0.0693
+Cancer Type Detailed_Invasive Breast Carcinoma,-0.166,0.8471,0.0555,12.9212,0.905
+Tumor Size,0.1356,1.1452,1.0535,1.2449,0.0015
+Primary Tumor Laterality,-0.1246,0.8828,0.7645,1.0195,0.0896
+Integrative Cluster_3,-0.1229,0.8843,0.15,5.2144,0.892
+Type of Breast Surgery,0.1035,1.109,0.9226,1.3331,0.2704
+Tumor Stage,0.1033,1.1089,1.0024,1.2267,0.0448
+Integrative Cluster_4ER-,-0.0988,0.9059,0.149,5.5081,0.9145
+Pam50 + Claudin-low subtype_LumA,-0.0986,0.9061,0.1357,6.0506,0.919
+Neoplasm Histologic Grade,0.0872,1.0911,0.918,1.2969,0.3224
+Cancer Type Detailed_Breast Mixed Ductal and Lobular Carcinoma,0.0799,1.0832,0.0746,15.7266,0.9533
+Cellularity,-0.0788,0.9242,0.8565,0.9972,0.0421
+Integrative Cluster_4ER+,-0.0668,0.9354,0.1586,5.5186,0.9412
+Integrative Cluster_7,0.0261,1.0265,0.1737,6.0656,0.977
+PR Status,0.0225,1.0228,0.8553,1.2231,0.8049
+Integrative Cluster_8,-0.0218,0.9784,0.1662,5.7592,0.9808
+Integrative Cluster_1,0.0166,1.0167,0.1709,6.0492,0.9854
+missingindicator_Neoplasm Histologic Grade,0.0155,1.0156,0.9095,1.1341,0.7827
+Nottingham prognostic index,0.0132,1.0133,0.7701,1.3332,0.9248
+Cancer Type Detailed_Breast Invasive Ductal Carcinoma,0.0115,1.0115,0.0699,14.6305,0.9933
+missingindicator_Cellularity,0.0111,1.0111,0.9334,1.0954,0.7861
+Mutation Count,0.0096,1.0096,0.9359,1.0892,0.8043
+Cancer Type Detailed_Breast Invasive Lobular Carcinoma,-0.0089,0.9912,0.068,14.4477,0.9948
+Chemotherapy,0.0028,1.0028,0.7652,1.3143,0.9836
+missingindicator_Tumor Stage,0.0012,1.0012,0.929,1.079,0.9748
