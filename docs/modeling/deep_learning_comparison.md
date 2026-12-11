@@ -57,5 +57,3 @@ Con el **protocolo reproducible del PR #6**, DeepSurv presenta una ventaja numé
 - `scripts/training/baseline_models.py`
 - `scripts/training/main.py`
 - `scripts/preprocessing/feature_selection.py`
-
-**Estado:** borrador para revisión conjunta. Antes de integrarlo a `main`, comprobar que las tablas CSV y los scripts del PR #6 reproducen las métricas citadas.
