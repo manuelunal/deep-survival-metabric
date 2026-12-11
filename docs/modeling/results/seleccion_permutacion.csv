@@ -1,0 +1,21 @@
+ranking,variable,caida_c_index_media,caida_c_index_de,relevante
+1,Age at Diagnosis,0.1044,0.0152,True
+2,Lymph nodes examined positive,0.0504,0.0121,True
+3,ER Status,0.0144,0.0059,True
+4,Integrative Cluster,0.0131,0.0048,True
+5,Tumor Size,0.0107,0.0038,True
+6,Inferred Menopausal State,0.0075,0.0044,True
+7,Pam50 + Claudin-low subtype,0.0075,0.0054,True
+8,Tumor Stage,0.0037,0.0034,True
+9,HER2 Status,0.0031,0.0021,True
+10,Neoplasm Histologic Grade,0.0029,0.0031,True
+11,Hormone Therapy,0.0027,0.0032,True
+12,Radio Therapy,0.0007,0.0027,False
+13,Cancer Type Detailed,0.0004,0.0017,False
+14,Primary Tumor Laterality,0.0002,0.0023,False
+15,Chemotherapy,0.0001,0.0001,False
+16,Mutation Count,0.0,0.0004,False
+17,Nottingham prognostic index,-0.0002,0.0005,False
+18,Type of Breast Surgery,-0.0004,0.0018,False
+19,PR Status,-0.0005,0.0005,False
+20,Cellularity,-0.0011,0.0024,False
