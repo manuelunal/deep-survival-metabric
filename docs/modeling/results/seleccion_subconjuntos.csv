@@ -1,0 +1,4 @@
+subconjunto,predictores,c_index_train,c_index_val,diferencia_vs_todos
+Todos los predictores,42,0.6976,0.6962,0.0
+Seleccionados por L1,24,0.698,0.6954,-0.0009
+Variables relevantes por permutación,28,0.6935,0.6988,0.0026

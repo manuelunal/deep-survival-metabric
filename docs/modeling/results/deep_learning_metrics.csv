@@ -1,0 +1,5 @@
+modelo,c_index_train,c_index_val,c_index_test,ibs_val,ibs_test,dif_c_index_test_vs_cox,dif_ibs_test_vs_cox_pct
+Kaplan-Meier,0.5,0.5,0.5,0.221,0.2112,-0.1577,14.6513
+Cox L2,0.6976,0.6962,0.6577,0.1845,0.1842,0.0,0.0
+DeepSurv,0.7166,0.6983,0.6655,0.1859,0.1798,0.0078,-2.4117
+DeepHit,0.7277,0.6953,0.6517,0.1841,0.1886,-0.006,2.369
