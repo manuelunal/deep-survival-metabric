@@ -1,246 +1,314 @@
-"""Preprocesamiento del conjunto de datos METABRIC.
+"""Selección de características basada en datos (complementa scripts/preprocessing/main.py).
 
-Reproduce la sección 4 (Limpieza de los datos) del notebook del proyecto:
+El preprocesamiento elimina 14 columnas por criterio de dominio y del EDA y
+deja 42 predictores. Este script verifica esa decisión con tres técnicas de
+selección basadas en los datos, todas ajustadas con entrenamiento y evaluadas
+en validación (el conjunto de prueba no se usa):
 
-1. Elimina duplicados, registros sin variable objetivo y tiempos <= 0.
-2. Construye el objetivo de supervivencia: `tiempo` (meses) y `evento`
-   (1 = muerte por cualquier causa, 0 = censura).
-3. Elimina 14 columnas: identificador, fuga de información, constantes o
-   administrativas y redundantes (sección 3.4 del EDA).
-4. Limpia texto, trata el PAM50 `NC` como faltante y agrupa las categorías
-   raras de `Cancer Type Detailed` en `Other`.
-5. Codifica 9 variables binarias (0/1) y la celularidad como ordinal.
-6. Aplica log1p a las tres variables numéricas más asimétricas.
-7. Divide en entrenamiento, validación y prueba (70/15/15) estratificando por
-   evento, con semilla 42.
-8. Imputa, codifica (one-hot) y escala con parámetros ajustados solo en
-   entrenamiento.
-9. Verifica el resultado y guarda los tres subconjuntos en data/processed/.
+1. Filtro univariado: un Cox por variable original; ranking por C-index.
+2. Embebido: Cox con penalización L1 (lasso), que lleva a cero los
+   coeficientes de los predictores poco informativos. La penalización se elige
+   en validación.
+3. Importancia por permutación: caída del C-index de validación de un Cox
+   con los 42 predictores al permutar cada variable original.
 
-Entrada:  data/raw/metabric.csv (generado por scripts/data_acquisition/main.py)
-Salida:   data/processed/metabric_{train,val,test}.csv
+Al final compara en validación el Cox con los 42 predictores frente a los
+subconjuntos que proponen las técnicas, para decidir si conviene reducir la
+matriz de entrada.
+
+Las columnas one-hot y los indicadores de faltante se agrupan con su variable
+original, de modo que cada técnica evalúa las 20 variables clínicas.
+
+Entrada:  data/processed/metabric_{train,val}.csv
+Salida:   docs/modeling/results/seleccion_univariada.csv
+          docs/modeling/results/seleccion_l1.csv
+          docs/modeling/results/seleccion_permutacion.csv
+          docs/modeling/results/seleccion_subconjuntos.csv
+          docs/modeling/figures/feature_selection/*.png
 
 Uso (desde la raíz del repositorio):
-    pip install pandas numpy scikit-learn
-    python scripts/data_acquisition/main.py
+    pip install pandas numpy lifelines matplotlib
     python scripts/preprocessing/main.py
+    python scripts/preprocessing/feature_selection.py
 """
 
+import warnings
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")  # guarda las figuras sin abrir ventanas
+
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from lifelines import CoxPHFitter
+from lifelines.utils import concordance_index
+
+warnings.filterwarnings("ignore", category=FutureWarning)
 
 RAIZ = Path(__file__).resolve().parents[2]
-ENTRADA = RAIZ / "data" / "raw" / "metabric.csv"
-SALIDA = RAIZ / "data" / "processed"
+ENTRADA = RAIZ / "data" / "processed"
+RESULTADOS = RAIZ / "docs" / "modeling" / "results"
+FIGURAS = RAIZ / "docs" / "modeling" / "figures" / "feature_selection"
 
+TIEMPO, EVENTO = "tiempo", "evento"
 SEMILLA = 42
-TIEMPO, ESTADO = "Overall Survival (Months)", "Overall Survival Status"
-MIN_CASOS = 30  # categorías de Cancer Type Detailed con menos casos -> 'Other'
 
-VARS_EXCLUIR = {
-    # Identificador
-    "Patient ID": "Identificador",
-    # Fuga de información
-    "Relapse Free Status": "Fuga de información",
-    "Relapse Free Status (Months)": "Fuga de información",
-    "Patient's Vital Status": "Fuga de información (otra codificación del evento)",
-    TIEMPO: "Reemplazada por la columna tiempo",
-    ESTADO: "Reemplazada por la columna evento",
-    # Constantes o administrativas
-    "Sex": "Prácticamente constante",
-    "Cancer Type": "Prácticamente constante",
-    "Cohort": "Variable administrativa",
-    # Redundantes (sección 3.4 del EDA)
-    "Oncotree Code": "Redundante con Cancer Type Detailed (V = 1,00)",
-    "Tumor Other Histologic Subtype": "Redundante con Cancer Type Detailed (V = 1,00)",
-    "3-Gene classifier subtype": "Redundante con ER Status (V = 0,82)",
-    "ER status measured by IHC": "Redundante con ER Status (V = 0,81)",
-    "HER2 status measured by SNP6": "Redundante con HER2 Status (V = 0,70) y genómica",
-}
+NOMINALES = ["Cancer Type Detailed", "Pam50 + Claudin-low subtype", "Integrative Cluster"]
+PREFIJO_FALTANTE = "missingindicator_"
 
-MAPAS_BINARIOS = {
-    "Chemotherapy": {"No": 0, "Yes": 1},
-    "Hormone Therapy": {"No": 0, "Yes": 1},
-    "Radio Therapy": {"No": 0, "Yes": 1},
-    "ER Status": {"Negative": 0, "Positive": 1},
-    "PR Status": {"Negative": 0, "Positive": 1},
-    "HER2 Status": {"Negative": 0, "Positive": 1},
-    "Type of Breast Surgery": {"Breast Conserving": 0, "Mastectomy": 1},
-    "Inferred Menopausal State": {"Pre": 0, "Post": 1},
-    "Primary Tumor Laterality": {"Left": 0, "Right": 1},
-}
-MAPA_CELULARIDAD = {"Low": 0, "Moderate": 1, "High": 2}
-
-NUM_SESGADAS = ["Tumor Size", "Lymph nodes examined positive", "Mutation Count"]
-
-COL_CONTINUAS = ["Age at Diagnosis", "Tumor Size", "Lymph nodes examined positive",
-                 "Mutation Count", "Nottingham prognostic index"]
-COL_ORDINALES = ["Neoplasm Histologic Grade", "Tumor Stage", "Cellularity"]
-COL_BINARIAS = list(MAPAS_BINARIOS)
-COL_NOMINALES = ["Cancer Type Detailed", "Pam50 + Claudin-low subtype", "Integrative Cluster"]
+PENALIZACION_UNIVARIADA = 0.01   # resuelve la colinealidad del one-hot completo
+PENALIZACION_L2 = 0.001          # la misma del Cox de línea base
+PENALIZACIONES_L1 = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1]
+UMBRAL_CERO = 1e-3               # |beta| menor a esto se considera eliminado por L1
+TOLERANCIA_C = 0.005             # diferencia de C-index considerada despreciable
+N_PERMUTACIONES = 30
+CAIDA_MINIMA = 0.002             # caída mínima del C-index para considerar relevante
 
 
-def cargar(ruta=ENTRADA):
-    """Lee el CSV crudo guardado por el script de adquisición."""
-    if not ruta.exists():
-        raise FileNotFoundError(
-            f"No se encontró {ruta}. Ejecute primero scripts/data_acquisition/main.py")
-    return pd.read_csv(ruta)
+def titulo(texto):
+    print(f"\n{'=' * 70}\n{texto}\n{'=' * 70}")
 
 
-def filtrar_registros(df):
-    """4.1 Duplicados, registros sin objetivo y tiempos no positivos."""
-    df = df.copy()
-    n_inicial = len(df)
-
-    print("Filas duplicadas:", df.duplicated().sum())
-    print("Patient ID duplicados:", df["Patient ID"].duplicated().sum())
-    df = df.drop_duplicates(subset="Patient ID")
-
-    df = df.dropna(subset=[TIEMPO, ESTADO])
-    print("Registros sin objetivo eliminados:", n_inicial - len(df))
-
-    print("Registros con tiempo <= 0:", (df[TIEMPO] <= 0).sum())
-    df = df[df[TIEMPO] > 0]
-
-    # Objetivo: tiempo y evento (1 = muerte por cualquier causa, 0 = censura)
-    df["tiempo"] = df[TIEMPO]
-    df["evento"] = (df[ESTADO] == "Deceased").astype(int)
-
-    print(f"Registros finales: {len(df)} de {n_inicial}")
-    print(f"Tasa de eventos: {df['evento'].mean():.1%}")
-    return df
+def guardar(nombre):
+    FIGURAS.mkdir(parents=True, exist_ok=True)
+    plt.tight_layout()
+    plt.savefig(FIGURAS / f"{nombre}.png", dpi=120)
+    plt.close("all")
+    print(f"  Figura: {(FIGURAS / f'{nombre}.png').relative_to(RAIZ)}")
 
 
-def eliminar_variables(df):
-    """4.2 Elimina identificador, fuga de información, constantes y redundantes."""
-    for col in ["Sex", "Cancer Type"]:
-        print(col, df[col].value_counts().to_dict())
-    df = df.drop(columns=list(VARS_EXCLUIR))
-    print(f"Variables eliminadas: {len(VARS_EXCLUIR)} | Dimensiones: {df.shape}")
-    return df
+def cargar():
+    datos = {}
+    for nombre in ["train", "val"]:
+        ruta = ENTRADA / f"metabric_{nombre}.csv"
+        if not ruta.exists():
+            raise FileNotFoundError(
+                f"No se encontró {ruta}. Ejecute primero scripts/preprocessing/main.py")
+        datos[nombre] = pd.read_csv(ruta)
+    print({k: v.shape for k, v in datos.items()})
+    return datos["train"], datos["val"]
 
 
-def limpiar_categorias(df):
-    """4.3 Espacios, valores vacíos, PAM50 'NC' y categorías raras."""
-    df = df.copy()
-    for col in df.select_dtypes(include=["object", "string"]).columns:
-        df[col] = df[col].str.strip().replace("", np.nan)
-
-    print("PAM50 'NC':", (df["Pam50 + Claudin-low subtype"] == "NC").sum())
-    df["Pam50 + Claudin-low subtype"] = df["Pam50 + Claudin-low subtype"].replace("NC", np.nan)
-
-    conteo = df["Cancer Type Detailed"].value_counts()
-    raras = conteo[conteo < MIN_CASOS].index
-    print("Categorías agrupadas en 'Other':", conteo[raras].to_dict())
-    df["Cancer Type Detailed"] = df["Cancer Type Detailed"].replace(dict.fromkeys(raras, "Other"))
-    return df
+def agrupar_columnas(columnas):
+    """Asocia cada predictor procesado con su variable clínica original."""
+    grupos = {}
+    for col in columnas:
+        if col.startswith(PREFIJO_FALTANTE):
+            original = col[len(PREFIJO_FALTANTE):]
+        else:
+            original = next((n for n in NOMINALES if col.startswith(f"{n}_")), col)
+        grupos.setdefault(original, []).append(col)
+    return grupos
 
 
-def codificar(df):
-    """4.4 Binarias a 0/1 y celularidad como ordinal."""
-    df = df.copy()
-    for col, mapa in MAPAS_BINARIOS.items():
-        valores = set(df[col].dropna().str.title().unique())
-        assert valores <= set(mapa), f"{col}: valores inesperados {valores - set(mapa)}"
-        df[col] = df[col].str.title().map(mapa)
-
-    df["Cellularity"] = df["Cellularity"].map(MAPA_CELULARIDAD)
-    # Integrative Cluster es nominal: valores como '4ER+' y '4ER-' no son números
-    df["Integrative Cluster"] = df["Integrative Cluster"].astype(str).replace("nan", np.nan)
-    return df
+def ajustar_cox(df, columnas, penalizacion, l1_ratio=0.0):
+    cph = CoxPHFitter(penalizer=penalizacion, l1_ratio=l1_ratio)
+    cph.fit(df[columnas + [TIEMPO, EVENTO]], duration_col=TIEMPO, event_col=EVENTO)
+    return cph
 
 
-def transformar_sesgadas(df):
-    """4.5 log1p a las variables más asimétricas (no se eliminan atípicos)."""
-    df = df.copy()
-    for col in NUM_SESGADAS:
-        q1, q3 = df[col].quantile([0.25, 0.75])
-        lim = q3 + 1.5 * (q3 - q1)
-        atipicos, antes = (df[col] > lim).sum(), df[col].skew()
-        df[col] = np.log1p(df[col])
-        print(f"{col:<32} atípicos: {atipicos:>4} | "
-              f"asimetría {antes:.2f} -> {df[col].skew():.2f}")
-    return df
+def c_index(cph, df):
+    return concordance_index(df[TIEMPO], -cph.predict_partial_hazard(df), df[EVENTO])
 
 
-def particionar(df):
-    """4.6 Partición 70/15/15 estratificada por evento."""
-    X = df.drop(columns=["tiempo", "evento"])
-    y = df[["tiempo", "evento"]]
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.30, stratify=y["evento"], random_state=SEMILLA)
-    X_val, X_test, y_val, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.50, stratify=y_temp["evento"], random_state=SEMILLA)
+# ---------------------------------------------------------------------------
+# 1. Filtro univariado
+# ---------------------------------------------------------------------------
 
-    for nombre, yp in [("Entrenamiento", y_train), ("Validación", y_val), ("Prueba", y_test)]:
-        print(f"{nombre:<14} pacientes: {len(yp):>5} | eventos: {yp['evento'].mean():.1%} | "
-              f"mediana seguimiento: {yp['tiempo'].median():.1f} meses")
-    return X_train, X_val, X_test, y_train, y_val, y_test
+def filtro_univariado(train, val, grupos):
+    titulo("1. Filtro univariado: un Cox por variable original")
+    filas = []
+    for variable, columnas in grupos.items():
+        cph = ajustar_cox(train, columnas, PENALIZACION_UNIVARIADA)
+        filas.append({
+            "variable": variable, "predictores": len(columnas),
+            "c_index_train": c_index(cph, train), "c_index_val": c_index(cph, val),
+            "p_razon_verosimilitud": cph.log_likelihood_ratio_test().p_value,
+        })
+    tabla = (pd.DataFrame(filas).sort_values("c_index_train", ascending=False)
+             .reset_index(drop=True))
+    tabla.index += 1
+    tabla.round(4).to_csv(RESULTADOS / "seleccion_univariada.csv", index_label="ranking")
+    print(tabla.round(4).to_string())
+
+    fig, ax = plt.subplots(figsize=(8, 7))
+    orden = tabla.iloc[::-1]
+    ax.barh(orden["variable"], orden["c_index_train"] - 0.5, left=0.5, color="#4C72B0",
+            label="Entrenamiento")
+    ax.scatter(orden["c_index_val"], orden["variable"], color="#C44E52", zorder=3,
+               label="Validación")
+    ax.axvline(0.5, color="grey", ls="--", lw=0.8)
+    ax.set_xlabel("C-index del Cox univariado (0,5 = azar)")
+    ax.set_title("Filtro univariado: capacidad pronóstica de cada variable")
+    ax.tick_params(axis="y", labelsize=8)
+    ax.legend()
+    guardar("01_filtro_univariado")
+    return tabla
 
 
-def construir_preprocesador():
-    """4.7 Imputación, codificación one-hot y escalado."""
-    return ColumnTransformer([
-        # Continuas: mediana + estandarización
-        ("cont", Pipeline([("imp", SimpleImputer(strategy="median")),
-                           ("esc", StandardScaler())]), COL_CONTINUAS),
-        # Ordinales: mediana + indicador de faltante + estandarización
-        ("ord", Pipeline([("imp", SimpleImputer(strategy="median", add_indicator=True)),
-                          ("esc", StandardScaler())]), COL_ORDINALES),
-        # Binarias: moda, se mantienen en 0/1
-        ("bin", SimpleImputer(strategy="most_frequent"), COL_BINARIAS),
-        # Nominales: moda + one-hot
-        ("nom", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
-                          ("ohe", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]),
-         COL_NOMINALES),
-    ], verbose_feature_names_out=False).set_output(transform="pandas")
+# ---------------------------------------------------------------------------
+# 2. Selección embebida: Cox con penalización L1
+# ---------------------------------------------------------------------------
+
+def seleccion_l1(train, val, columnas, grupos):
+    titulo("2. Selección embebida: Cox con penalización L1 (lasso)")
+    filas, coeficientes = [], {}
+    for pen in PENALIZACIONES_L1:
+        cph = ajustar_cox(train, columnas, pen, l1_ratio=1.0)
+        activos = cph.params_[cph.params_.abs() >= UMBRAL_CERO].index.tolist()
+        variables = [v for v, cols in grupos.items() if set(cols) & set(activos)]
+        coeficientes[pen] = cph.params_
+        filas.append({"penalizacion": pen, "predictores_activos": len(activos),
+                      "variables_activas": len(variables),
+                      "c_index_train": c_index(cph, train), "c_index_val": c_index(cph, val)})
+        print(f"penalizer={pen:<6} predictores activos: {len(activos):>2} | "
+              f"variables: {len(variables):>2} | C-index val: {filas[-1]['c_index_val']:.4f}")
+    tabla = pd.DataFrame(filas)
+    tabla.round(4).to_csv(RESULTADOS / "seleccion_l1.csv", index=False)
+
+    # Entre las penalizaciones con C-index de validación a menos de TOLERANCIA_C
+    # del mejor, se elige la más alta (el modelo más simple).
+    mejor = tabla["c_index_val"].max()
+    elegida = tabla.loc[tabla["c_index_val"] >= mejor - TOLERANCIA_C, "penalizacion"].max()
+    beta = coeficientes[elegida]
+    activos = beta[beta.abs() >= UMBRAL_CERO].index.tolist()
+    eliminados = [v for v, cols in grupos.items() if not set(cols) & set(activos)]
+    print(f"\nPenalización elegida: {elegida} ({len(activos)} de {len(columnas)} predictores)")
+    print("Variables eliminadas por completo:", eliminados if eliminados else "ninguna")
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.plot(tabla["predictores_activos"], tabla["c_index_val"], "o-", color="#4C72B0")
+    for _, f in tabla.iterrows():
+        ax.annotate(f"{f['penalizacion']:g}", (f["predictores_activos"], f["c_index_val"]),
+                    textcoords="offset points", xytext=(0, 7), ha="center", fontsize=8)
+    sel = tabla[tabla["penalizacion"] == elegida].iloc[0]
+    ax.scatter(sel["predictores_activos"], sel["c_index_val"], s=150, facecolor="none",
+               edgecolor="#C44E52", linewidth=2, label=f"Elegida (penalizer={elegida:g})")
+    ax.set_xlabel("Predictores con coeficiente distinto de cero")
+    ax.set_ylabel("C-index en validación")
+    ax.set_title("Cox L1: desempeño frente a número de predictores")
+    ax.legend()
+    guardar("02_cox_l1")
+    return elegida, activos, eliminados
 
 
-def verificar(subconjuntos):
-    """4.8 Sin faltantes ni infinitos y mismas columnas en los tres subconjuntos."""
-    for nombre, Xp in subconjuntos.items():
-        assert Xp.isna().sum().sum() == 0, f"{nombre}: quedan faltantes"
-        assert np.isfinite(Xp.values).all(), f"{nombre}: valores infinitos"
-    columnas = [list(Xp.columns) for Xp in subconjuntos.values()]
-    assert all(c == columnas[0] for c in columnas), "Las columnas no coinciden"
-    print("Sin valores faltantes ni infinitos; columnas iguales en los tres subconjuntos.")
+# ---------------------------------------------------------------------------
+# 3. Importancia por permutación
+# ---------------------------------------------------------------------------
+
+def importancia_permutacion(train, val, columnas, grupos):
+    titulo("3. Importancia por permutación (Cox L2 con los 42 predictores)")
+    cph = ajustar_cox(train, columnas, PENALIZACION_L2)
+    base = c_index(cph, val)
+    print(f"C-index de validación sin permutar: {base:.4f}")
+
+    rng = np.random.default_rng(SEMILLA)
+    filas = []
+    for variable, cols in grupos.items():
+        caidas = []
+        for _ in range(N_PERMUTACIONES):
+            permutado = val.copy()
+            # Se permutan juntas todas las columnas de la variable (p. ej. su one-hot).
+            permutado[cols] = val[cols].values[rng.permutation(len(val))]
+            caidas.append(base - c_index(cph, permutado))
+        filas.append({"variable": variable, "caida_c_index_media": np.mean(caidas),
+                      "caida_c_index_de": np.std(caidas, ddof=1)})
+    tabla = (pd.DataFrame(filas).sort_values("caida_c_index_media", ascending=False)
+             .reset_index(drop=True))
+    tabla.index += 1
+    # Relevante si la caída media supera dos errores estándar de las permutaciones
+    # y además es de al menos CAIDA_MINIMA (descarta efectos prácticamente nulos).
+    umbral = np.maximum(2 * tabla["caida_c_index_de"] / np.sqrt(N_PERMUTACIONES), CAIDA_MINIMA)
+    tabla["relevante"] = tabla["caida_c_index_media"] >= umbral
+    tabla.round(4).to_csv(RESULTADOS / "seleccion_permutacion.csv", index_label="ranking")
+    print(tabla.round(4).to_string())
+
+    fig, ax = plt.subplots(figsize=(8, 7))
+    orden = tabla.iloc[::-1]
+    colores = np.where(orden["relevante"], "#4C72B0", "#BBBBBB")
+    ax.barh(orden["variable"], orden["caida_c_index_media"], xerr=orden["caida_c_index_de"],
+            color=colores, capsize=2)
+    ax.axvline(0, color="grey", lw=0.8)
+    ax.set_xlabel("Caída del C-index de validación al permutar la variable")
+    ax.set_title(f"Importancia por permutación ({N_PERMUTACIONES} repeticiones)")
+    ax.tick_params(axis="y", labelsize=8)
+    guardar("03_importancia_permutacion")
+    return base, tabla
+
+
+# ---------------------------------------------------------------------------
+# 4. Comparación de subconjuntos
+# ---------------------------------------------------------------------------
+
+def comparar_subconjuntos(train, val, columnas, grupos, activos_l1, tabla_perm):
+    titulo("4. Comparación en validación: 42 predictores frente a subconjuntos")
+    relevantes = tabla_perm.loc[tabla_perm["relevante"], "variable"].tolist()
+    subconjuntos = {
+        "Todos los predictores": columnas,
+        "Seleccionados por L1": activos_l1,
+        "Variables relevantes por permutación": [c for v in relevantes for c in grupos[v]],
+    }
+    filas = []
+    for nombre, cols in subconjuntos.items():
+        cph = ajustar_cox(train, cols, PENALIZACION_L2)
+        filas.append({"subconjunto": nombre, "predictores": len(cols),
+                      "c_index_train": c_index(cph, train), "c_index_val": c_index(cph, val)})
+    tabla = pd.DataFrame(filas)
+    tabla["diferencia_vs_todos"] = tabla["c_index_val"] - tabla.loc[0, "c_index_val"]
+    tabla.round(4).to_csv(RESULTADOS / "seleccion_subconjuntos.csv", index=False)
+    print(tabla.round(4).to_string(index=False))
+
+    mejora = tabla["diferencia_vs_todos"].iloc[1:].max()
+    if mejora > TOLERANCIA_C:
+        print(f"\nDecisión: un subconjunto mejora el C-index de validación en {mejora:.4f}; "
+              "conviene evaluarlo también en DeepSurv y DeepHit.")
+    else:
+        print(f"\nDecisión: ningún subconjunto mejora en más de {TOLERANCIA_C} el C-index de "
+              "validación. Se conservan los 42 predictores.")
+    return tabla
+
+
+def formato(valor):
+    if isinstance(valor, (bool, np.bool_)):
+        return "Sí" if valor else "No"
+    if isinstance(valor, (float, np.floating)):
+        return f"{round(float(valor), 3) + 0.0:.3f}".replace(".", ",")
+    return str(valor)
+
+
+def tabla_markdown(df, columnas):
+    filas = ["| " + " | ".join(columnas) + " |", "| " + " | ".join("---" for _ in columnas) + " |"]
+    for _, f in df.iterrows():
+        filas.append("| " + " | ".join(formato(f[c]) for c in columnas) + " |")
+    return "\n".join(filas)
 
 
 def main():
-    df = cargar()
-    df = filtrar_registros(df)
-    df = eliminar_variables(df)
-    df = limpiar_categorias(df)
-    df = codificar(df)
-    df = transformar_sesgadas(df)
+    train, val = cargar()
+    columnas = [c for c in train.columns if c not in (TIEMPO, EVENTO)]
+    grupos = agrupar_columnas(columnas)
+    print(f"{len(columnas)} predictores agrupados en {len(grupos)} variables originales")
+    RESULTADOS.mkdir(parents=True, exist_ok=True)
 
-    X_train, X_val, X_test, y_train, y_val, y_test = particionar(df)
-    assert set(COL_CONTINUAS + COL_ORDINALES + COL_BINARIAS + COL_NOMINALES) == set(X_train.columns)
+    univariada = filtro_univariado(train, val, grupos)
+    pen_l1, activos_l1, eliminados_l1 = seleccion_l1(train, val, columnas, grupos)
+    _, permutacion = importancia_permutacion(train, val, columnas, grupos)
+    subconjuntos = comparar_subconjuntos(train, val, columnas, grupos, activos_l1, permutacion)
 
-    # Se ajusta SOLO con entrenamiento y se aplica a los tres subconjuntos
-    preprocesador = construir_preprocesador()
-    X_train_p = preprocesador.fit_transform(X_train)
-    X_val_p = preprocesador.transform(X_val)
-    X_test_p = preprocesador.transform(X_test)
-
-    subconjuntos = {"train": X_train_p, "val": X_val_p, "test": X_test_p}
-    verificar(subconjuntos)
-    print(f"Predictores finales: {X_train_p.shape[1]}")
-
-    SALIDA.mkdir(parents=True, exist_ok=True)
-    for nombre, Xp, yp in [("train", X_train_p, y_train), ("val", X_val_p, y_val),
-                           ("test", X_test_p, y_test)]:
-        ruta = SALIDA / f"metabric_{nombre}.csv"
-        Xp.join(yp).to_csv(ruta, index=False)
-        print(f"Guardado: {ruta.relative_to(RAIZ)} {Xp.shape}")
+    titulo("Tablas para docs/modeling/feature_engineering.md")
+    print(tabla_markdown(univariada.reset_index(names="ranking"),
+                         ["ranking", "variable", "c_index_train", "c_index_val"]))
+    print()
+    print(tabla_markdown(permutacion.reset_index(names="ranking"),
+                         ["ranking", "variable", "caida_c_index_media", "caida_c_index_de",
+                          "relevante"]))
+    print()
+    print(tabla_markdown(subconjuntos, ["subconjunto", "predictores", "c_index_val",
+                                        "diferencia_vs_todos"]))
+    print(f"\nL1: penalizer = {pen_l1}; {len(activos_l1)} predictores activos; "
+          f"variables eliminadas = {eliminados_l1}")
 
 
 if __name__ == "__main__":
