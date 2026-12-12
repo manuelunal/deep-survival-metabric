@@ -21,7 +21,32 @@ La comparación del código del repositorio utiliza **C-index de Harrell** (mayo
 | **DeepSurv** | **0,665** | **0,180** | C-index: +0,008 [−0,014; 0,031]; IBS: −0,004 [−0,012; 0,002] |
 | DeepHit | 0,652 | 0,189 | C-index: −0,006 [−0,024; 0,012]; IBS: +0,004 [−0,001; 0,010] |
 
-*Fuente de valores: resultados compartidos del PR #6 del repositorio `deep-survival-metabric`. Los decimales de las diferencias pueden no coincidir exactamente con la resta de valores redondeados.*
+*Entre corchetes: intervalo de confianza del 95 % de la diferencia frente a Cox, por bootstrap pareado con 1.000 remuestreos. Fuente: `docs/modeling/results/deep_learning_metrics.csv` y `deep_learning_bootstrap.csv`.*
+
+### Métricas por partición
+
+| Modelo | C-index entrenamiento | C-index validación | C-index prueba | IBS validación | IBS prueba |
+|---|---:|---:|---:|---:|---:|
+| Kaplan-Meier | 0,500 | 0,500 | 0,500 | 0,221 | 0,211 |
+| Cox L2 | 0,698 | 0,696 | 0,658 | 0,184 | 0,184 |
+| DeepSurv | 0,717 | 0,698 | 0,665 | 0,186 | 0,180 |
+| DeepHit | 0,728 | 0,695 | 0,652 | 0,184 | 0,189 |
+
+- DeepHit tiene el mayor C-index en entrenamiento (0,728) pero el menor en prueba (0,652). Esa brecha de 0,076 indica sobreajuste y coincide con sus curvas de aprendizaje: la pérdida de validación se estanca desde la época 54 mientras la de entrenamiento sigue bajando.
+- La brecha de DeepSurv (0,051) es moderada y cercana a la de Cox (0,040).
+- En validación los tres modelos quedan prácticamente empatados (C-index entre 0,695 y 0,698), lo que refuerza que ninguna ventaja es concluyente.
+
+### Figuras
+
+![Curvas de aprendizaje de DeepSurv y DeepHit](figures/deep_learning/01_curvas_aprendizaje.png)
+
+![Brier Score en el tiempo, conjunto de prueba](figures/deep_learning/02_brier_score.png)
+
+Los cuatro modelos tienen un error similar hasta cerca de los 60 meses. Después, DeepSurv mantiene el menor error durante la mayor parte del seguimiento, y DeepHit queda por encima de Cox desde los 120 meses aproximadamente.
+
+![Supervivencia promedio predicha frente a Kaplan-Meier, conjunto de prueba](figures/deep_learning/03_supervivencia_promedio.png)
+
+Las curvas promedio de Cox y DeepSurv son casi idénticas y quedan levemente por encima de Kaplan-Meier entre los 50 y los 150 meses. DeepHit, escalonada por su representación discreta del tiempo, es la que más sobreestima la supervivencia.
 
 ## Interpretación
 
@@ -49,6 +74,7 @@ Con el **protocolo reproducible del PR #6**, DeepSurv presenta una ventaja numé
 
 ## Archivos relacionados
 
+- `docs/modeling/model_report.md`
 - `docs/modeling/baseline_models.md`
 - `docs/modeling/feature_engineering.md`
 - `docs/modeling/results/baseline_metrics.csv`
@@ -57,5 +83,3 @@ Con el **protocolo reproducible del PR #6**, DeepSurv presenta una ventaja numé
 - `scripts/training/baseline_models.py`
 - `scripts/training/main.py`
 - `scripts/preprocessing/feature_selection.py`
-
-**Estado:** borrador para revisión conjunta. Antes de integrarlo a `main`, comprobar que las tablas CSV y los scripts del PR #6 reproducen las métricas citadas.
