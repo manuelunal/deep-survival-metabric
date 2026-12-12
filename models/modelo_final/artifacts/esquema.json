@@ -1,0 +1,165 @@
+{
+  "columnas_entrada": [
+    "Age at Diagnosis",
+    "Tumor Size",
+    "Lymph nodes examined positive",
+    "Mutation Count",
+    "Nottingham prognostic index",
+    "Neoplasm Histologic Grade",
+    "Tumor Stage",
+    "Cellularity",
+    "Chemotherapy",
+    "Hormone Therapy",
+    "Radio Therapy",
+    "ER Status",
+    "PR Status",
+    "HER2 Status",
+    "Type of Breast Surgery",
+    "Inferred Menopausal State",
+    "Primary Tumor Laterality",
+    "Cancer Type Detailed",
+    "Pam50 + Claudin-low subtype",
+    "Integrative Cluster"
+  ],
+  "columnas_numericas": [
+    "Age at Diagnosis",
+    "Tumor Size",
+    "Lymph nodes examined positive",
+    "Mutation Count",
+    "Nottingham prognostic index",
+    "Neoplasm Histologic Grade",
+    "Tumor Stage"
+  ],
+  "columnas_texto": [
+    "Chemotherapy",
+    "Hormone Therapy",
+    "Radio Therapy",
+    "ER Status",
+    "PR Status",
+    "HER2 Status",
+    "Type of Breast Surgery",
+    "Inferred Menopausal State",
+    "Primary Tumor Laterality",
+    "Cellularity",
+    "Cancer Type Detailed",
+    "Pam50 + Claudin-low subtype"
+  ],
+  "columna_tipo_cancer": "Cancer Type Detailed",
+  "columna_pam50": "Pam50 + Claudin-low subtype",
+  "columna_cluster": "Integrative Cluster",
+  "categorias_tipo_cancer": [
+    "Breast Invasive Ductal Carcinoma",
+    "Breast Invasive Lobular Carcinoma",
+    "Breast Mixed Ductal and Lobular Carcinoma",
+    "Invasive Breast Carcinoma",
+    "Other"
+  ],
+  "mapas_binarios": {
+    "Chemotherapy": {
+      "No": 0,
+      "Yes": 1
+    },
+    "Hormone Therapy": {
+      "No": 0,
+      "Yes": 1
+    },
+    "Radio Therapy": {
+      "No": 0,
+      "Yes": 1
+    },
+    "ER Status": {
+      "Negative": 0,
+      "Positive": 1
+    },
+    "PR Status": {
+      "Negative": 0,
+      "Positive": 1
+    },
+    "HER2 Status": {
+      "Negative": 0,
+      "Positive": 1
+    },
+    "Type of Breast Surgery": {
+      "Breast Conserving": 0,
+      "Mastectomy": 1
+    },
+    "Inferred Menopausal State": {
+      "Pre": 0,
+      "Post": 1
+    },
+    "Primary Tumor Laterality": {
+      "Left": 0,
+      "Right": 1
+    }
+  },
+  "mapa_celularidad": {
+    "Low": 0,
+    "Moderate": 1,
+    "High": 2
+  },
+  "columnas_log1p": [
+    "Tumor Size",
+    "Lymph nodes examined positive",
+    "Mutation Count"
+  ],
+  "predictores": [
+    "Age at Diagnosis",
+    "Tumor Size",
+    "Lymph nodes examined positive",
+    "Mutation Count",
+    "Nottingham prognostic index",
+    "Neoplasm Histologic Grade",
+    "Tumor Stage",
+    "Cellularity",
+    "missingindicator_Neoplasm Histologic Grade",
+    "missingindicator_Tumor Stage",
+    "missingindicator_Cellularity",
+    "Chemotherapy",
+    "Hormone Therapy",
+    "Radio Therapy",
+    "ER Status",
+    "PR Status",
+    "HER2 Status",
+    "Type of Breast Surgery",
+    "Inferred Menopausal State",
+    "Primary Tumor Laterality",
+    "Cancer Type Detailed_Breast Invasive Ductal Carcinoma",
+    "Cancer Type Detailed_Breast Invasive Lobular Carcinoma",
+    "Cancer Type Detailed_Breast Mixed Ductal and Lobular Carcinoma",
+    "Cancer Type Detailed_Invasive Breast Carcinoma",
+    "Cancer Type Detailed_Other",
+    "Pam50 + Claudin-low subtype_Basal",
+    "Pam50 + Claudin-low subtype_Her2",
+    "Pam50 + Claudin-low subtype_LumA",
+    "Pam50 + Claudin-low subtype_LumB",
+    "Pam50 + Claudin-low subtype_Normal",
+    "Pam50 + Claudin-low subtype_claudin-low",
+    "Integrative Cluster_1",
+    "Integrative Cluster_10",
+    "Integrative Cluster_2",
+    "Integrative Cluster_3",
+    "Integrative Cluster_4ER+",
+    "Integrative Cluster_4ER-",
+    "Integrative Cluster_5",
+    "Integrative Cluster_6",
+    "Integrative Cluster_7",
+    "Integrative Cluster_8",
+    "Integrative Cluster_9"
+  ],
+  "horizontes_meses": [
+    12,
+    36,
+    60,
+    120
+  ],
+  "modelo": {
+    "tipo": "DeepSurv",
+    "arquitectura": "MLP 32-16 (ReLU), salida lineal (log-riesgo)",
+    "parametros_entrenables": 1920,
+    "activaciones": [
+      "relu",
+      "relu",
+      "linear"
+    ]
+  }
+}

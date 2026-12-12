@@ -1,0 +1,72 @@
+{
+  "dataframe_split": {
+    "columns": [
+      "Age at Diagnosis",
+      "Tumor Size",
+      "Lymph nodes examined positive",
+      "Mutation Count",
+      "Nottingham prognostic index",
+      "Neoplasm Histologic Grade",
+      "Tumor Stage",
+      "Cellularity",
+      "Chemotherapy",
+      "Hormone Therapy",
+      "Radio Therapy",
+      "ER Status",
+      "PR Status",
+      "HER2 Status",
+      "Type of Breast Surgery",
+      "Inferred Menopausal State",
+      "Primary Tumor Laterality",
+      "Cancer Type Detailed",
+      "Pam50 + Claudin-low subtype",
+      "Integrative Cluster"
+    ],
+    "data": [
+      [
+        58.4,
+        22.0,
+        1.0,
+        5.0,
+        4.04,
+        2.0,
+        1.0,
+        "High",
+        "No",
+        "Yes",
+        "Yes",
+        "Positive",
+        "Positive",
+        "Negative",
+        "Breast Conserving",
+        "Post",
+        "Left",
+        "Breast Invasive Ductal Carcinoma",
+        "LumA",
+        "3"
+      ],
+      [
+        47.0,
+        45.0,
+        8.0,
+        9.0,
+        6.2,
+        3.0,
+        2.0,
+        "Moderate",
+        "Yes",
+        "No",
+        "Yes",
+        "Negative",
+        "Negative",
+        "Positive",
+        "Mastectomy",
+        "Pre",
+        "Right",
+        "Breast Mixed Ductal and Lobular Carcinoma",
+        "Her2",
+        "5"
+      ]
+    ]
+  }
+}

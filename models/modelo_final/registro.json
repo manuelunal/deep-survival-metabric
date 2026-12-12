@@ -1,0 +1,16 @@
+{
+  "nombre": "metabric-supervivencia",
+  "version": "1",
+  "alias": "champion",
+  "run_id": "fe57b770c32d4dbbb92ffa48d6b14fed",
+  "tracking_uri": "sqlite:///mlflow.db",
+  "tipo": "DeepSurv",
+  "fecha_registro": "2026-12-12T16:07:00+00:00",
+  "metricas": {
+    "c_index_train": 0.7166,
+    "c_index_val": 0.6983,
+    "c_index_test": 0.6655,
+    "ibs_val": 0.1859,
+    "ibs_test": 0.1798
+  }
+}

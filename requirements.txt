@@ -7,4 +7,5 @@ matplotlib>=3.8
 seaborn>=0.13
 lifelines>=0.28
 tensorflow>=2.16
+mlflow>=3.0
 kagglehub[pandas-datasets]>=0.3

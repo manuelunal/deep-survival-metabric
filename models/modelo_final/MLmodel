@@ -1,0 +1,61 @@
+artifact_path: /Users/manuelamarillo/Documents/Repos Unal/deep-survival-metabric/mlruns/1/models/m-e1844efef44048d5b4a6fea783fc1449/artifacts
+flavors:
+  python_function:
+    artifacts:
+      esquema:
+        path: artifacts/esquema.json
+        uri: /var/folders/z6/vl_w1dn506l59kvh082npxfw0000gn/T/tmpjqk0etu0/esquema.json
+      parametros:
+        path: artifacts/parametros.npz
+        uri: /var/folders/z6/vl_w1dn506l59kvh082npxfw0000gn/T/tmpjqk0etu0/parametros.npz
+      preprocesador:
+        path: artifacts/preprocesador.joblib
+        uri: /var/folders/z6/vl_w1dn506l59kvh082npxfw0000gn/T/tmpjqk0etu0/preprocesador.joblib
+    cloudpickle_version: 3.1.3
+    code: code
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pyfunc.model
+    python_model: python_model.pkl
+    python_version: 3.12.16
+    streamable: false
+is_signature_from_type_hint: false
+mlflow_version: 3.18.1
+model_id: m-e1844efef44048d5b4a6fea783fc1449
+model_size_bytes: 42461
+model_uuid: m-e1844efef44048d5b4a6fea783fc1449
+prompts: null
+run_id: fe57b770c32d4dbbb92ffa48d6b14fed
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "Age at Diagnosis", "required": false}, {"type":
+    "double", "name": "Tumor Size", "required": false}, {"type": "double", "name":
+    "Lymph nodes examined positive", "required": false}, {"type": "double", "name":
+    "Mutation Count", "required": false}, {"type": "double", "name": "Nottingham prognostic
+    index", "required": false}, {"type": "double", "name": "Neoplasm Histologic Grade",
+    "required": false}, {"type": "double", "name": "Tumor Stage", "required": false},
+    {"type": "string", "name": "Cellularity", "required": false}, {"type": "string",
+    "name": "Chemotherapy", "required": false}, {"type": "string", "name": "Hormone
+    Therapy", "required": false}, {"type": "string", "name": "Radio Therapy", "required":
+    false}, {"type": "string", "name": "ER Status", "required": false}, {"type": "string",
+    "name": "PR Status", "required": false}, {"type": "string", "name": "HER2 Status",
+    "required": false}, {"type": "string", "name": "Type of Breast Surgery", "required":
+    false}, {"type": "string", "name": "Inferred Menopausal State", "required": false},
+    {"type": "string", "name": "Primary Tumor Laterality", "required": false}, {"type":
+    "string", "name": "Cancer Type Detailed", "required": false}, {"type": "string",
+    "name": "Pam50 + Claudin-low subtype", "required": false}, {"type": "string",
+    "name": "Integrative Cluster", "required": false}]'
+  outputs: '[{"type": "double", "name": "puntaje_riesgo", "required": true}, {"type":
+    "string", "name": "grupo_riesgo", "required": true}, {"type": "double", "name":
+    "supervivencia_12_meses", "required": true}, {"type": "double", "name": "supervivencia_36_meses",
+    "required": true}, {"type": "double", "name": "supervivencia_60_meses", "required":
+    true}, {"type": "double", "name": "supervivencia_120_meses", "required": true},
+    {"type": "double", "name": "mediana_supervivencia_meses", "required": false}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-12 16:06:59.969160'

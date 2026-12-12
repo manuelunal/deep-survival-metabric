@@ -1,0 +1,12 @@
+channels:
+- conda-forge
+dependencies:
+- python=3.12.16
+- pip<=26.2.2
+- pip:
+  - mlflow-skinny==3.18.1
+  - numpy==2.5.5
+  - pandas==2.3.3
+  - scikit-learn==1.10.0
+  - joblib==1.6.0
+name: mlflow-env
