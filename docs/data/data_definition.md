@@ -17,7 +17,7 @@ El recorrido de los datos hasta el proyecto es:
 
 **Tipo de datos:** datos estructurados y tabulares de una cohorte clínica observacional con seguimiento a largo plazo. Cada fila es una paciente con cáncer de mama primario. La variable objetivo es de **tiempo hasta el evento** con censura: `Overall Survival (Months)` (tiempo de seguimiento) y `Overall Survival Status` (`Deceased` = evento, `Living` = censura).
 
-> **[Completar por el equipo]** Licencia de uso del dataset en Kaggle y fecha de la descarga utilizada en los resultados reportados (el notebook descargó la versión 1 del dataset).
+**Licencia y versión:** el dataset se publica en Kaggle bajo la licencia *Database: Open Database, Contents: © Original Authors*. La base de datos se rige por la Open Database License (ODbL), que permite usarla, compartirla y adaptarla citando la fuente y manteniendo la misma licencia en las bases de datos derivadas que se publiquen. Los derechos sobre los contenidos siguen siendo de los autores originales: el consorcio METABRIC (Curtis et al., 2012; Pereira et al., 2016). Por eso el proyecto cita las publicaciones originales y no redistribuye los datos: el repositorio no incluye archivos de datos, y cada ejecución los descarga directamente desde Kaggle. Se usa la versión 1 del dataset, y los resultados reportados en `docs/modeling/` corresponden a la ejecución del 10 de diciembre de 2026.
 
 ## Especificación de los scripts para la carga de datos
 

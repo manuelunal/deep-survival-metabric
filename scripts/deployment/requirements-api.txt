@@ -1,0 +1,7 @@
+# Dependencias de la API (las del modelo están en models/modelo_final/requirements.txt)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+# Pruebas automáticas
+pytest>=8.0
+httpx>=0.27
