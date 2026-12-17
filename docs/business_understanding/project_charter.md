@@ -6,14 +6,14 @@ Análisis de supervivencia en cáncer de mama con deep learning (METABRIC)
 
 ## Objetivo del Proyecto
 
-El objetivo principal del proyecto es desarrollar y comparar modelos de análisis de supervivencia basados en aprendizaje profundo (DeepSurv y DeepHit) frente al modelo clásico de riesgos proporcionales de Cox, para estimar el riesgo y la probabilidad de supervivencia en el tiempo de pacientes con cáncer de mama a partir de variables clínicas y genómicas del conjunto de datos METABRIC. Se busca determinar si los modelos de deep learning, al capturar relaciones no lineales entre las variables, mejoran la capacidad de discriminación y la calibración de las predicciones respecto al modelo de Cox. El detalle de las variables utilizadas puede consultarse en el diccionario de datos anexo.
+El objetivo principal del proyecto es desarrollar y comparar modelos de análisis de supervivencia basados en aprendizaje profundo (DeepSurv y DeepHit) frente al modelo clásico de riesgos proporcionales de Cox, para estimar el riesgo y la probabilidad de supervivencia en el tiempo de pacientes con cáncer de mama a partir de variables clínicas, patológicas y de tratamiento del conjunto de datos METABRIC, junto con clasificaciones moleculares resumidas como el subtipo PAM50. Se busca determinar si los modelos de deep learning, al capturar relaciones no lineales entre las variables, mejoran la capacidad de discriminación y la calibración de las predicciones respecto al modelo de Cox. El detalle de las variables utilizadas puede consultarse en el diccionario de datos anexo.
 
 ## Alcance del Proyecto
 
 ### Incluye:
 
-- El proyecto se sustenta en el conjunto de datos METABRIC (Molecular Taxonomy of Breast Cancer International Consortium), con aproximadamente 1.900 pacientes, que contiene variables clínicas y de expresión génica, el tiempo de seguimiento en meses y un indicador de evento (fallecimiento) o censura. Los datos fueron obtenidos de [completar: pycox, Kaggle o cBioPortal].
-- Al finalizar el proyecto se espera contar con un modelo base de Cox y dos modelos de deep learning (DeepSurv y DeepHit) entrenados y optimizados, junto con un informe comparativo de métricas de supervivencia: índice de concordancia (C-index), Integrated Brier Score (IBS) y curvas de supervivencia estimadas por paciente.
+- El proyecto se sustenta en el conjunto de datos METABRIC (Molecular Taxonomy of Breast Cancer International Consortium), obtenido desde Kaggle (`gunesevitan/breast-cancer-metabric`) con información original de cBioPortal. Contiene 2.509 pacientes y 34 variables clínicas, patológicas, de tratamiento y de seguimiento, incluidos el tiempo de supervivencia en meses y un indicador de evento (fallecimiento) o censura. De ellas, 1.980 pacientes tienen información de supervivencia utilizable. No se usan datos genómicos crudos, como perfiles de expresión génica o mutaciones gen por gen.
+- Al finalizar el proyecto se espera contar con un modelo base de Cox y dos modelos de deep learning (DeepSurv y DeepHit) entrenados y optimizados, junto con un informe comparativo de métricas de supervivencia: índice de concordancia (C-index), Integrated Brier Score (IBS) y curvas de supervivencia estimadas por paciente. Además, el modelo final se desplegará como un servicio web (API) de uso académico.
 - El éxito del proyecto se determinará porque al menos uno de los modelos de deep learning supere al modelo de Cox en C-index e IBS sobre el conjunto de prueba, alcance un C-index superior a un umbral predefinido (por ejemplo, 0,65) y muestre resultados estables entre particiones (validación cruzada o bootstrap).
 
 ### Excluye:
@@ -39,20 +39,20 @@ Finalmente, se documentarán los resultados, las limitaciones metodológicas y l
 
 ## Cronograma
 
-El proyecto se desarrollará mediante **cuatro entregas semanales**, programadas para los jueves, entre el **26 de noviembre y el 17 de diciembre de 2026**. Las actividades seguirán una secuencia de comprensión del problema, preparación de datos, modelamiento y evaluación, utilizando la metodología definida anteriormente.
+El proyecto se desarrollará mediante **cuatro entregas semanales**, programadas para los jueves, entre el **26 de noviembre y el 17 de diciembre de 2026**. Las actividades seguirán una secuencia de comprensión del problema, preparación de datos, modelamiento y despliegue, utilizando la metodología definida anteriormente.
 
 | Etapa | Duración estimada | Fecha de entrega | Entregable |
 |---|---|---|---|
 | **1. Entendimiento del negocio y planificación** | Hito inicial | 26 de noviembre de 2026 | Project Charter: objetivo, alcance, metodología, cronograma y organización del proyecto en GitHub. |
 | **2. Exploración y preprocesamiento de datos** | 1 semana | 3 de diciembre de 2026 | Análisis exploratorio de METABRIC, estudio de censura, Kaplan-Meier, log-rank, tratamiento de valores faltantes y preparación de datos. |
 | **3. Modelamiento e implementación experimental** | 1 semana | 10 de diciembre de 2026 | Implementación y entrenamiento de Cox, DeepSurv y DeepHit, incluyendo las arquitecturas, funciones de pérdida y estrategias de validación. |
-| **4. Evaluación, documentación y entrega final** | 1 semana | 17 de diciembre de 2026 | Comparación mediante C-index e IBS, análisis de curvas de supervivencia, conclusiones, limitaciones y consolidación del repositorio. |
+| **4. Despliegue del modelo** | 1 semana | 17 de diciembre de 2026 | Despliegue del modelo final como un servicio web (API) de uso académico, con la documentación del despliegue y de la infraestructura. |
 
 **Consideraciones:**
 
 - Las entregas se realizarán cada jueves, conforme al cronograma académico previsto.
 - Las actividades de cada etapa se documentarán mediante notebooks, archivos Markdown y control de versiones en GitHub.
-- El proyecto tendrá un alcance experimental y académico; no se contempla el despliegue de modelos en un entorno clínico de producción.
+- El proyecto tendrá un alcance experimental y académico. El modelo final se desplegará como un servicio web de demostración, sin conexión con sistemas hospitalarios ni datos de pacientes reales; no se contempla su uso en un entorno clínico de producción.
 
 ## Equipo del Proyecto
 
@@ -132,11 +132,11 @@ La reserva de contingencia cubre riesgos como un mayor tiempo de ajuste de los m
 
 ## Aprobaciones
 
-Las partes que se relacionan a continuación aprueban el nombre, el objetivo, el alcance, la metodología, el cronograma, el equipo, el presupuesto y los stakeholders descritos en este Project Charter, y autorizan el inicio del proyecto. Cualquier modificación posterior al alcance, el cronograma o el presupuesto requerirá una solicitud de cambio aprobada por el líder del proyecto.
+Las partes que se relacionan a continuación aprueban el nombre, el objetivo, el alcance, la metodología, el cronograma, el equipo, el presupuesto y los stakeholders descritos en este Project Charter, y autorizan el inicio del proyecto. Cualquier modificación posterior al alcance, el cronograma o el presupuesto requerirá una solicitud de cambio aprobada por cualquier otro integrante del equipo.
 
 | Rol | Nombre |
 |---|---|
-| Líder del proyecto | Universidad Nacional de Colombia |
-| Integrante del equipo | Esteban Amarillo |
+| Líder del proyecto | Manuel Amarillo |
+| Integrante del equipo | Manuel Amarillo |
 | Integrante del equipo | Juan Bonilla |
 | Integrante del equipo | Sergio Rubiano |

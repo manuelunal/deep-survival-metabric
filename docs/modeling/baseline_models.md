@@ -1,6 +1,6 @@
 # Reporte del Modelo Baseline
 
-Este documento presenta las dos líneas base del proyecto: el estimador de **Kaplan-Meier** como estimador descriptivo y el modelo de **riesgos proporcionales de Cox** con regularización L2 como referencia estadística. DeepSurv y DeepHit se compararán contra estas dos referencias.
+Este documento presenta las dos líneas base del proyecto: el estimador de **Kaplan-Meier** como estimador descriptivo y el modelo de **riesgos proporcionales de Cox** con regularización L2 como referencia estadística. DeepSurv y DeepHit se comparan contra estas dos referencias en [`deep_learning_comparison.md`](deep_learning_comparison.md), y el modelo final elegido se describe en [`model_report.md`](model_report.md).
 
 El código está en [`scripts/training/baseline_models.py`](../../scripts/training/baseline_models.py). Las figuras se guardan en `docs/modeling/figures/baseline/` y las tablas en `docs/modeling/results/`.
 
@@ -70,7 +70,7 @@ Par `(tiempo, evento)`:
 | **C-index de Harrell** | Discriminación: proporción de pares comparables de pacientes en los que el modelo asigna mayor riesgo a la que muere antes | 0,5 = azar, 1 = ordenamiento perfecto. En clínica, valores entre 0,65 y 0,75 suelen considerarse útiles |
 | **Brier Score integrado (IBS)** | Discriminación y calibración a la vez: error cuadrático entre la supervivencia predicha y el estado observado, promediado en el tiempo | Menor es mejor. Se pondera por la probabilidad inversa de censura (IPCW, Graf et al., 1999), estimada con Kaplan-Meier de la censura en entrenamiento |
 
-El IBS se calcula sobre 100 tiempos equiespaciados entre los percentiles 10 y 90 de los tiempos de prueba, para evitar los extremos donde quedan muy pocas pacientes en riesgo. Las mismas métricas y la misma malla de tiempos se usarán para DeepSurv y DeepHit.
+El IBS se calcula sobre 100 tiempos equiespaciados entre los percentiles 10 y 90 de los tiempos de prueba, para evitar los extremos donde quedan muy pocas pacientes en riesgo. DeepSurv y DeepHit se evalúan con estas mismas métricas y la misma malla de tiempos: `scripts/training/main.py` importa estas funciones, de modo que los resultados son directamente comparables.
 
 Además, se compara la curva media predicha por Cox en cada tercil de riesgo de prueba con la curva de Kaplan-Meier observada en ese tercil, como revisión visual de la calibración.
 
@@ -175,6 +175,7 @@ El índice pronóstico de Nottingham no aparece entre los 10 efectos más grande
 - Hay margen de mejora en dos frentes. El primero son los efectos no lineales y las interacciones, que aborda DeepSurv. El segundo son los efectos que cambian en el tiempo, ya que cuatro variables violan el supuesto de riesgos proporcionales, y eso lo aborda DeepHit.
 - Si los modelos de deep learning no superan a Cox de forma consistente, el proyecto lo reportará como resultado, ya que la interpretabilidad de Cox es una ventaja en el contexto clínico.
 - Para la comparación final se recomienda reportar intervalos de confianza por *bootstrap* del C-index y del IBS en prueba, porque con 297 pacientes las diferencias de pocas centésimas pueden deberse al azar.
+- **Resultado de la comparación:** en prueba, DeepSurv obtuvo un C-index de 0,665 y un IBS de 0,180, y DeepHit 0,652 y 0,189. Ninguna diferencia frente a Cox es significativa según los intervalos de confianza por *bootstrap* recomendados en el punto anterior. El detalle está en [`deep_learning_comparison.md`](deep_learning_comparison.md), y el modelo final, DeepSurv, en [`model_report.md`](model_report.md).
 
 ## Reproducción
 

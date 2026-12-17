@@ -1,4 +1,3 @@
-cat > .gitignore << 'EOF'
 # Python
 __pycache__/
 *.pyc
@@ -14,7 +13,7 @@ dist/
 
 # Datos y modelos entrenados (solo los de la raíz del repo)
 /data/
-/models/
+/models/*
 *.pt
 *.pth
 *.h5
@@ -28,4 +27,16 @@ kaggle.json
 # Sistema
 .DS_Store
 Thumbs.db
-EOF
+
+# MLflow local (seguimiento de experimentos y registro de modelos)
+mlflow.db
+mlruns/
+mlartifacts/
+
+# El modelo final exportado sí se versiona: lo usan la API y la imagen de Docker
+!/models/modelo_final/
+!/models/modelo_final/**
+
+# ...pero sin archivos compilados de Python
+__pycache__/
+*.pyc

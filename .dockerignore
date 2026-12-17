@@ -1,0 +1,5 @@
+# Solo se copian models/modelo_final/ y scripts/deployment/
+*
+!models/modelo_final/
+!scripts/deployment/
+**/__pycache__
