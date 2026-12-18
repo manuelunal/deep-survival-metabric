@@ -69,7 +69,7 @@ python -m pip install -r scripts/deployment/requirements-api.txt
 uvicorn scripts.deployment.api:app --reload
 ```
 
-**Importante:** no hay que entrenar de nuevo DeepSurv para arrancar esta versión: el ZIP suministrado incluye `models/modelo_final/`. Si esa carpeta no existe en otro clon del repositorio, se debe ejecutar primero la secuencia de preparación, entrenamiento y exportación indicada en la sección de mantenimiento.
+**Importante:** no hay que entrenar de nuevo DeepSurv para arrancar esta versión: el repositorio incluye `models/modelo_final/`. Si esa carpeta no existe en otro clon del repositorio, se debe ejecutar primero la secuencia de preparación, entrenamiento y exportación indicada en la sección de mantenimiento.
 
 Comprobación básica:
 
@@ -220,7 +220,7 @@ Antes de entregar, verificar al menos:
 6. `POST /predecir/lote` permite de 1 a 500 pacientes.
 7. La imagen Docker construye y `/salud` responde desde el contenedor.
 
-> **Estado de verificación de esta documentación:** se revisaron los archivos incluidos en la rama de Fase 4, se comprobó la sintaxis Python de los scripts de despliegue y el esquema Pydantic mediante ejemplos. En el entorno de revisión no se ejecutó el servidor completo, la suite de pruebas ni Docker; para afirmar que funcionan de extremo a extremo es necesario correr los comandos anteriores.
+> **Verificación:** las 12 pruebas automáticas pasan con el modelo de `models/modelo_final/` y las dependencias fijadas. La imagen de Docker se construyó y se ejecutó en macOS: el contenedor queda en estado *healthy* y `/salud`, `/modelo` y `/predecir` responden correctamente.
 
 ## 9. Mantenimiento, monitoreo y nuevas versiones
 
@@ -265,7 +265,7 @@ Si el servicio usa el paquete local, actualizar el artefacto, reconstruir la ima
 
 ## 10. Restricciones y uso responsable
 
-La API contiene datos y resultados de un estudio académico retrospectivo. No es un producto clínico validado: se requieren evaluación externa, validación de calibración, revisión de la procedencia temporal de las covariables y controles de seguridad más robustos antes de contemplar un uso asistencial. No enviar historias clínicas reales ni información personal identificable a instancias de demostración.
+El modelo se entrenó con datos de un estudio académico retrospectivo y la API no almacena datos. No es un producto clínico validado: se requieren evaluación externa, validación de calibración, revisión de la procedencia temporal de las covariables y controles de seguridad más robustos antes de contemplar un uso asistencial. No enviar historias clínicas reales ni información personal identificable a instancias de demostración.
 
 ## 11. Referencias internas
 

@@ -1,0 +1,13 @@
+variable,nivel,modelo,pacientes,eventos,c_index,ic95_inf,ic95_sup
+Receptor de estrógeno,Positivo,Cox L2,236,139,0.6579,0.6098,0.7058
+Receptor de estrógeno,Positivo,DeepSurv,236,139,0.6747,0.6277,0.7235
+Receptor de estrógeno,Negativo,Cox L2,61,32,0.6418,0.5415,0.7383
+Receptor de estrógeno,Negativo,DeepSurv,61,32,0.6517,0.5549,0.7425
+Ganglios positivos,Ninguno,Cox L2,146,71,0.6669,0.604,0.7298
+Ganglios positivos,Ninguno,DeepSurv,146,71,0.6593,0.5946,0.7219
+Ganglios positivos,Uno o más,Cox L2,138,92,0.5703,0.5054,0.6379
+Ganglios positivos,Uno o más,DeepSurv,138,92,0.5868,0.5182,0.6532
+Edad al diagnóstico,Menos de 60 años,Cox L2,134,52,0.6989,0.6218,0.7693
+Edad al diagnóstico,Menos de 60 años,DeepSurv,134,52,0.7175,0.6477,0.7822
+Edad al diagnóstico,60 años o más,Cox L2,163,119,0.5994,0.5404,0.6528
+Edad al diagnóstico,60 años o más,DeepSurv,163,119,0.6014,0.5381,0.6619
