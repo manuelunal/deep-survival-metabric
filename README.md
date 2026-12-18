@@ -18,6 +18,7 @@ Comparamos modelos de deep learning para análisis de supervivencia (**DeepSurv*
 | 2. Datos | Análisis exploratorio, preprocesamiento, definición y resumen de los datos | Completa |
 | 3. Modelamiento | Selección de características, líneas base (Kaplan-Meier y Cox), DeepSurv, DeepHit y reportes | Completa |
 | 4. Despliegue | Registro en MLflow, API del modelo final, Docker, documentación del despliegue y de la infraestructura | Completa |
+| 5. Evaluación y cierre | Evaluación del modelo desplegado e informe de salida | Completa |
 
 ## Datos
 
@@ -42,6 +43,8 @@ Métricas en el conjunto de prueba (297 pacientes). C-index: mayor es mejor. IBS
 
 Las diferencias frente a Cox no son estadísticamente significativas (bootstrap pareado, 1.000 remuestreos). El análisis completo está en el [reporte del modelo final](docs/modeling/model_report.md).
 
+La evaluación del modelo desplegado muestra que los tres grupos de riesgo que entrega la API separan bien a las pacientes: su supervivencia a 10 años es del 84 %, 57 % y 33 %. También muestra que DeepSurv está mejor calibrado que Cox y que discrimina mejor a 10 años que a 3. La interpretación completa está en el [informe de salida](docs/acceptance/exit_report.md).
+
 ## Cómo ejecutar
 
 Requisitos: Python 3.12, la versión con la que se probó el proyecto.
@@ -63,6 +66,7 @@ Desde la raíz del repositorio, los scripts se ejecutan en este orden:
 | 5. Líneas base | `python scripts/training/baseline_models.py` | Kaplan-Meier y Cox L2; resultados en `docs/modeling/results/` |
 | 6. Deep learning | `python scripts/training/main.py` | DeepSurv y DeepHit comparados con las líneas base; modelos en `models/` |
 | 7. Registro del modelo | `python scripts/deployment/registrar_modelo.py` | Modelo final registrado en MLflow y exportado en `models/modelo_final/` |
+| 8. Evaluación final | `python scripts/evaluation/main.py` | Evaluación del modelo desplegado; tablas en `docs/acceptance/results/` y figuras en `docs/acceptance/figures/` |
 
 Los datos (`data/`), los modelos intermedios (`models/*.keras`) y el seguimiento local de MLflow (`mlflow.db`, `mlruns/`) no se suben al repositorio: se generan con estos scripts. La excepción es `models/modelo_final/`, el modelo empaquetado que usan la API y la imagen de Docker.
 
@@ -145,6 +149,9 @@ El detalle del despliegue está en la [documentación del despliegue](docs/deplo
 │   │   ├── deploymentdoc.md             # Documentación del despliegue
 │   │   └── infraestructura.md           # Infraestructura, costos y mantenimiento
 │   └── acceptance/
+│       ├── exit_report.md               # Informe de salida: interpretación de los resultados
+│       ├── results/                     # Métricas de la evaluación final en CSV
+│       └── figures/                     # Figuras de la evaluación final
 ├── models/
 │   └── modelo_final/                    # Modelo empaquetado con MLflow (lo usan la API y Docker)
 ├── scripts/
@@ -156,6 +163,7 @@ El detalle del despliegue está en la [documentación del despliegue](docs/deplo
 │   ├── training/
 │   │   ├── baseline_models.py           # Kaplan-Meier y Cox L2
 │   │   └── main.py                      # DeepSurv y DeepHit
+│   ├── evaluation/main.py               # Evaluación del modelo final desplegado
 │   └── deployment/
 │       ├── registrar_modelo.py          # Registro en MLflow y exportación del modelo
 │       ├── modelo_supervivencia.py      # Modelo empaquetado (MLflow pyfunc)
@@ -174,7 +182,7 @@ La estructura sigue la plantilla [TDSP](https://github.com/mindlab-unal/tdsp_tem
 
 ## Metodología
 
-Seguimos TDSP (Team Data Science Process) en cuatro entregas semanales. Kaplan-Meier y el modelo de Cox con regularización L2 son las líneas base. Las comparamos con DeepSurv, una red neuronal entrenada con la verosimilitud parcial de Cox, y con DeepHit, un modelo de tiempo discreto que no asume riesgos proporcionales. Más detalle en el [project charter](docs/business_understanding/project_charter.md) y en la [comparación de modelos](docs/modeling/deep_learning_comparison.md).
+Seguimos TDSP (Team Data Science Process) en cuatro entregas semanales y una entrega final de evaluación. Kaplan-Meier y el modelo de Cox con regularización L2 son las líneas base. Las comparamos con DeepSurv, una red neuronal entrenada con la verosimilitud parcial de Cox, y con DeepHit, un modelo de tiempo discreto que no asume riesgos proporcionales. Más detalle en el [project charter](docs/business_understanding/project_charter.md) y en la [comparación de modelos](docs/modeling/deep_learning_comparison.md).
 
 ## Referencias
 
