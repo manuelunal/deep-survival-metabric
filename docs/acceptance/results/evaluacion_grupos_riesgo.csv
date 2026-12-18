@@ -1,0 +1,4 @@
+grupo,pacientes,eventos,mediana_observada_meses,observada_60m,observada_60m_ic95_inf,observada_60m_ic95_sup,predicha_60m,observada_120m,observada_120m_ic95_inf,observada_120m_ic95_sup,predicha_120m,hr_vs_bajo,hr_ic95_inf,hr_ic95_sup,logrank_p
+bajo,88,28,227.8667,0.8739,0.7839,0.9281,0.9031,0.8371,0.7402,0.9002,0.792,1.0,,,5.4092125387635113e-11
+intermedio,108,63,150.6,0.7404,0.6447,0.814,0.8143,0.5667,0.462,0.6585,0.625,2.147,1.3696,3.3656,5.4092125387635113e-11
+alto,101,80,84.2,0.6407,0.5385,0.726,0.6446,0.3268,0.2355,0.4211,0.3778,4.0743,2.6362,6.2969,5.4092125387635113e-11

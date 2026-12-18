@@ -1,0 +1,6 @@
+modelo,metrica,valor,ic95_inf,ic95_sup,dif_vs_cox,dif_ic95_inf,dif_ic95_sup,significativa
+Cox L2,C-index,0.6577,0.6119,0.6996,,,,
+DeepSurv,C-index,0.6655,0.6216,0.7082,0.0078,-0.0139,0.0309,False
+Kaplan-Meier,IBS,0.2112,0.197,0.2258,,,,
+Cox L2,IBS,0.1842,0.1653,0.204,,,,
+DeepSurv,IBS,0.1798,0.162,0.1988,-0.0044,-0.0118,0.0022,False

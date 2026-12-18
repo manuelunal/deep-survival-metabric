@@ -17,7 +17,7 @@ Comparamos modelos de deep learning para análisis de supervivencia (**DeepSurv*
 | 1. Entendimiento del negocio | Project charter, diccionario de datos y código de carga | Completa |
 | 2. Datos | Análisis exploratorio, preprocesamiento, definición y resumen de los datos | Completa |
 | 3. Modelamiento | Selección de características, líneas base (Kaplan-Meier y Cox), DeepSurv, DeepHit y reportes | Completa |
-| 4. Despliegue | Registro en MLflow, API del modelo final, Docker, documentación del despliegue y de la infraestructura | En curso |
+| 4. Despliegue | Registro en MLflow, API del modelo final, Docker, documentación del despliegue y de la infraestructura | Completa |
 
 ## Datos
 

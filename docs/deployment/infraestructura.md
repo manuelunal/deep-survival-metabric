@@ -74,7 +74,7 @@ flowchart LR
 
 ### 3.1. Entorno de servicio (API)
 
-Los valores de memoria y latencia se midieron el 18 de diciembre de 2026 levantando la API con Uvicorn (un proceso) en una máquina Linux de 4 vCPU, con las dependencias de `models/modelo_final/requirements.txt` y `scripts/deployment/requirements-api.txt`. Las 12 pruebas de `scripts/deployment/test_api.py` pasaron en ese mismo entorno.
+Los valores de memoria y latencia se midieron el 17 de diciembre de 2026 levantando la API con Uvicorn (un proceso) en una máquina Linux de 4 vCPU, con las dependencias de `models/modelo_final/requirements.txt` y `scripts/deployment/requirements-api.txt`. Las 12 pruebas de `scripts/deployment/test_api.py` pasaron en ese mismo entorno.
 
 | Medición | Resultado |
 | --- | --- |
@@ -93,7 +93,7 @@ Con esos datos, los requisitos son:
 | --- | --- | --- | --- |
 | CPU | 1 vCPU (puede ser compartida) | 1 a 2 vCPU | La inferencia es una multiplicación de matrices pequeña; la CPU no es el cuello de botella |
 | Memoria | 512 MB con `WORKERS=1` | 1 GB con `WORKERS=2` (valor por defecto del `Dockerfile`) | Cada proceso de Uvicorn carga su propia copia del modelo y de las librerías |
-| Disco | 1 GB | 2 GB | Imagen estimada en ≈ 0,6 GB sin comprimir (imagen base `python:3.12-slim` más las dependencias); no se pudo construir en el entorno de revisión |
+| Disco | 1 GB | 2 GB | La imagen ocupa 888 MB en disco y 187 MB comprimida (medido con `docker images`) |
 | GPU | No | No | |
 | Red | Puerto 8000 (TCP) | HTTPS por proxy inverso o por el proveedor de nube | |
 | Sistema operativo | Cualquiera con Docker, o Linux, macOS o Windows con Python 3.12 | Linux con Docker | |
@@ -170,7 +170,7 @@ Las versiones del modelo están fijadas porque el preprocesador se serializó co
 
 Cálculo de los escenarios de Cloud Run:
 
-- **B.** La capa gratuita mensual de Cloud Run cubre 180.000 vCPU-segundo, 360.000 GiB-segundo y 2 millones de peticiones. Con un cobro mínimo de 0,1 s por petición, eso alcanza para **1,8 millones de predicciones al mes** antes de pagar. La imagen en Artifact Registry (≈ 0,25 GB comprimida, estimado) queda dentro de los 0,5 GB gratuitos; por encima se cobran unos 0,10 USD por GB al mes.
+- **B.** La capa gratuita mensual de Cloud Run cubre 180.000 vCPU-segundo, 360.000 GiB-segundo y 2 millones de peticiones. Con un cobro mínimo de 0,1 s por petición, eso alcanza para **1,8 millones de predicciones al mes** antes de pagar. La imagen en Artifact Registry (187 MB comprimida) queda dentro de los 0,5 GB gratuitos; por encima se cobran unos 0,10 USD por GB al mes.
 - **C.** Un mes tiene 2.592.000 segundos. CPU: (2.592.000 − 240.000 gratuitos) × 0,000018 USD = 42,34 USD. Memoria: (2.592.000 − 450.000 gratuitos) × 0,000002 USD = 4,28 USD. Total: 46,62 USD.
 
 El escenario B tiene un costo oculto: si no hay instancias activas, la primera petición espera el **arranque en frío** (descargar la imagen, iniciar Python y cargar el modelo), del orden de varios segundos. Para una demostración es aceptable; si no lo fuera, el escenario C lo elimina a cambio de unos 162.000 COP al mes.
@@ -214,7 +214,7 @@ Esta sección cubre la plataforma: imagen, dependencias, secretos, recursos y re
 
 ### 6.2. Versionado de imágenes y reversión
 
-- Etiquetar cada imagen con la versión del modelo y la fecha, por ejemplo `metabric-api:v1-2026-12-18`, además de `latest`.
+- Etiquetar cada imagen con la versión del modelo y la fecha, por ejemplo `metabric-api:v1-2026-12-17`, además de `latest`.
 - Conservar al menos la imagen anterior. En local, volver atrás es `docker run` con la etiqueta previa; en Cloud Run, redirigir el tráfico a la revisión anterior desde la consola o con `gcloud run services update-traffic`.
 - No editar archivos dentro de un contenedor en ejecución: todo cambio pasa por Git, un Pull Request revisado y una imagen nueva.
 
@@ -231,7 +231,7 @@ Esta sección cubre la plataforma: imagen, dependencias, secretos, recursos y re
 ## 7. Alcance de la verificación
 
 - Se ejecutaron en este entorno: la instalación de las dependencias del servicio, las 12 pruebas automáticas y las mediciones de memoria y latencia de la sección 3.1.
-- No se construyó la imagen de Docker, porque el entorno de revisión no tiene el servicio de Docker. El tamaño de la imagen es una estimación.
+- La imagen de Docker se construyó y se ejecutó en macOS (Apple Silicon): el contenedor queda en estado *healthy* y responde en `/salud` y `/predecir`. Ocupa 888 MB en disco y 187 MB comprimida.
 - Los costos de la nube son cálculos con los precios publicados, no facturas reales; no se desplegó la API en ningún proveedor.
 
 ## 8. Referencias
