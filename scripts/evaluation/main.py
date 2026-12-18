@@ -99,6 +99,7 @@ GRUPOS = ["bajo", "intermedio", "alto"]
 TEXTO = "#1A1A1A"
 
 plt.rcParams.update({
+    "font.family": "DejaVu Sans",  # viene con matplotlib: las figuras se ven igual en cualquier equipo
     "axes.spines.top": False, "axes.spines.right": False,
     "axes.edgecolor": "#9A9A9A", "axes.labelcolor": TEXTO, "xtick.color": "#5F5F5F",
     "ytick.color": "#5F5F5F", "axes.grid": True, "grid.color": "#E6E6E6",
@@ -486,7 +487,8 @@ def evaluar_importancia(datos, crudo_test, deepsurv):
 def figura_horizontes(horiz):
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.2))
     x = np.arange(len(HORIZONTES))
-    etiquetas = [etiqueta_horizonte(h) for h in HORIZONTES]
+    casos = horiz.drop_duplicates("horizonte_meses").set_index("horizonte_meses")["casos"]
+    etiquetas = [f"{etiqueta_horizonte(h)}\n({casos[h]} muertes)" for h in HORIZONTES]
 
     for desplazamiento, nombre, marcador in [(-0.08, "Cox L2", "s"), (0.08, "DeepSurv", "o")]:
         d = horiz[horiz["modelo"] == nombre].set_index("horizonte_meses").loc[HORIZONTES]
@@ -496,7 +498,7 @@ def figura_horizontes(horiz):
     ax1.axhline(0.5, color="#9A9A9A", lw=1, ls=":")
     ax1.text(x[-1] + 0.25, 0.505, "Azar", color="#5F5F5F", fontsize=9, va="bottom", ha="right")
     ax1.set_xticks(x, etiquetas)
-    ax1.set_ylim(0.4, 1.0)
+    ax1.set_ylim(0.3, 1.0)
     ax1.set_ylabel("AUC dependiente del tiempo")
     ax1.set_title("Discriminación por horizonte (mayor es mejor)")
     ax1.legend(loc="upper right")
@@ -572,21 +574,20 @@ def figura_calibracion(cal, resumen):
 
 def figura_subgrupos(tabla, c_global):
     filas = tabla[["variable", "nivel", "pacientes", "eventos"]].drop_duplicates().reset_index(drop=True)
-    fig, ax = plt.subplots(figsize=(8.5, 0.55 * len(filas) + 1.6))
+    fig, ax = plt.subplots(figsize=(8.5, 0.55 * len(filas) + 2.0))
     y = np.arange(len(filas))[::-1]
     for desplazamiento, nombre, marcador in [(0.14, "Cox L2", "s"), (-0.14, "DeepSurv", "o")]:
         d = tabla[tabla["modelo"] == nombre].reset_index(drop=True)
         ax.errorbar(d["c_index"], y + desplazamiento,
                     xerr=[d["c_index"] - d["ic95_inf"], d["ic95_sup"] - d["c_index"]],
                     fmt=marcador, color=COLORES[nombre], ms=7, capsize=3, lw=1.5, label=nombre)
-    ax.axvline(c_global, color=COLORES["DeepSurv"], lw=1, ls="--")
+    ax.axvline(c_global, color=COLORES["DeepSurv"], lw=1, ls="--", label="C-index global de DeepSurv")
     ax.axvline(0.5, color="#9A9A9A", lw=1, ls=":")
     ax.set_yticks(y, [f"{f.variable}: {f.nivel}\n(n = {f.pacientes}, eventos = {f.eventos})"
                       for f in filas.itertuples()], fontsize=8.5)
     ax.set_xlabel("C-index (IC 95 %)")
-    ax.set_title("Desempeño por subgrupo clínico (la línea discontinua es el C-index global de DeepSurv)",
-                 fontsize=10)
-    ax.legend(loc="lower right")
+    ax.set_title("C-index por subgrupo clínico")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3)
     guardar_figura("04_subgrupos")
 
 
