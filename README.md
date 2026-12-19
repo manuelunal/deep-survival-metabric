@@ -6,9 +6,9 @@ Comparamos modelos de deep learning para análisis de supervivencia (**DeepSurv*
 
 ## Equipo
 
-- Manuel Esteban Amarillo Giraldo
 - Juan David Bonilla Sotelo
 - Sergio Alejandro Rubiano Bautista
+- Manuel Esteban Amarillo Giraldo
 
 ## Estado del proyecto
 
